@@ -6,6 +6,13 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 # Changelog
 
+## Unreleased
+
+- Add Reviewer and other lists inside workflow side panels: the page numbers were hidden behind a "☰ Menu" bar meant for the stage menu, so reviewers after the first page could not be reached. They now stay in view, as one bar across the width with Previous at the start, Next at the end and keys at least 44 px.
+- Page numbers of all lists on phones use the same finger-sized bar.
+- Side panels (Add Reviewer form and others): the last buttons could end up under the tab and address bar of phone browsers that lay it over the page. Panels now take only the visible height and leave room below the last buttons.
+- Review Discussions in the workflow: the older OJS grid now looks like the Files and Reviewers boxes beside it (border instead of shadow, same title, same button, aligned text).
+
 ## 1.0.0.1 — Maintenance release
 
 - Align the public release tag and archive name with the four-part PKP plugin version.

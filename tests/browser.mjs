@@ -231,6 +231,67 @@ try {
     check('workflow tables: cells with labels', labels.tables > 0 && labels.cells > 0, labels);
     await phoneBasics('workflow, Submission stage');
 
+    // Review Discussions (old OJS grid) in the same box as Reviewers. Some
+    // OJS 3.5 releases hide this grid with a stylesheet: it is shown here
+    // so that the box can be measured.
+    await go(`/${J}/workflow/index/${WF}`, 8000);
+    const disc = await ev(async () => {
+      const s = document.createElement('style'); s.textContent = 'div[id^="component-grid-queries-queriesgrid"]{display:block!important}';
+      document.head.appendChild(s); await new Promise(r => setTimeout(r, 300));
+      const g = [...document.querySelectorAll('.DialogContent .pkp_controllers_grid')].find(x => /Review Discussions/.test(x.textContent) && x.getClientRects().length);
+      const rv = [...document.querySelectorAll('.DialogContent span.text-lg-bold')].find(x => /Reviewers/.test(x.textContent) && x.getClientRects().length);
+      if (!g || !rv) return { missing: !g ? 'discussions grid' : 'Reviewers title' };
+      const h = g.querySelector('.header h4'), a = g.querySelector('.header .actions a:not([style*="none"])');
+      const gs = getComputedStyle(g), hs = getComputedStyle(h);
+      const hr = h.getBoundingClientRect(), ar = a.getBoundingClientRect(), rr = rv.getBoundingClientRect(), br = g.getBoundingClientRect();
+      return { titleX: Math.round(hr.left), reviewersX: Math.round(rr.left), shadow: gs.boxShadow, border: gs.borderTopWidth,
+        size: hs.fontSize + '/' + getComputedStyle(rv).fontSize, sameRow: Math.abs((hr.top + hr.bottom) - (ar.top + ar.bottom)) < 8,
+        buttonInside: ar.right <= br.right - 8, radius: getComputedStyle(a).borderRadius };
+    });
+    check('workflow: Review Discussions in the same box as Reviewers (title aligned, border, no shadow, button beside it)',
+      !disc.missing && Math.abs(disc.titleX - disc.reviewersX) <= 2 && disc.shadow === 'none' && disc.border === '1px'
+      && disc.size.split('/')[0] === disc.size.split('/')[1] && disc.sameRow && disc.buttonInside && disc.radius === '4px', disc);
+    await ev(() => { [...document.querySelectorAll('.DialogContent .pkp_controllers_grid')].find(x => /Review Discussions/.test(x.textContent))?.scrollIntoView({ block: 'center' }); return 1; });
+    await shot('04b-review-discussions');
+
+    // Add Reviewer: the page numbers of the list stay in view and are big
+    // enough for a finger; they never end up behind a "☰ Menu" bar. The
+    // local list has a single page: a second one is simulated with the same
+    // markup OJS uses.
+    await clickText('Add Reviewer'); await sleep(5000); await netIdle();
+    const pag = await ev(async () => {
+      const footer = [...document.querySelectorAll('.DialogContent .listPanel__footer')].find(f => f.getClientRects().length);
+      if (!footer) return { missing: 'list footer' };
+      if (!footer.querySelector('.pkpPagination')) {
+        footer.insertAdjacentHTML('beforeend', '<nav class="pkpPagination" role="navigation"><ul><li><button class="pkpButton" disabled>Previous</button></li>'
+          + '<li><button class="pkpButton" aria-current="true">1</button></li><li><button class="pkpButton">2</button></li><li><button class="pkpButton">Next</button></li></ul></nav>');
+      }
+      await new Promise(r => setTimeout(r, 900));
+      const nav = footer.querySelector('.pkpPagination'); nav.scrollIntoView({ block: 'center' });
+      const fr = footer.getBoundingClientRect();
+      const btns = [...nav.querySelectorAll('button')].map(b => b.getBoundingClientRect());
+      return { menus: [...document.querySelectorAll('.mdStagesToggle')].filter(t => t.closest('.listPanel') || t.parentElement.contains(nav)).length,
+        visible: nav.getClientRects().length > 0 && getComputedStyle(nav).display !== 'none',
+        minH: Math.round(Math.min(...btns.map(r => r.height))), minW: Math.round(Math.min(...btns.map(r => r.width))),
+        prevAtStart: Math.round(btns[0].left - fr.left) <= 16, nextAtEnd: Math.round(fr.right - btns[btns.length - 1].right) <= 16 };
+    });
+    check('Add Reviewer: page numbers in view, no ☰ bar, keys ≥ 44 px, Previous at the start and Next at the end',
+      !pag.missing && pag.menus === 0 && pag.visible && pag.minH >= 44 && pag.minW >= 44 && pag.prevAtStart && pag.nextAtEnd, pag);
+    await phoneBasics('Add Reviewer');
+    await shot('04c-add-reviewer-pages');
+    // Add Reviewer form: scrolled to the end, Cancel / Add Reviewer stay
+    // well above the bottom edge, where some browsers lay their own bar
+    await ev(() => { [...document.querySelectorAll('.DialogContent button')].find(x => /Select Reviewer/.test(x.textContent) && x.getClientRects().length)?.click(); return 1; });
+    await sleep(5000); await netIdle();
+    const formEnd = await ev(async () => {
+      document.querySelectorAll('.DialogContent *').forEach(x => { if (/auto|scroll/.test(getComputedStyle(x).overflowY)) x.scrollTop = x.scrollHeight; });
+      await new Promise(r => setTimeout(r, 500));
+      const b = [...document.querySelectorAll('.DialogContent button')].filter(x => /^\s*Add Reviewer\s*$/.test(x.textContent) && x.getClientRects().length).pop();
+      return b ? { room: Math.round(innerHeight - b.getBoundingClientRect().bottom) } : { missing: 'Add Reviewer button of the form' };
+    });
+    check(`Add Reviewer form: the last buttons stay ≥ 140 px above the bottom edge (${formEnd.room} px)`, formEnd.room >= 140, formEnd);
+    await shot('04d-add-reviewer-form-end');
+
     await go(`/${J}/workflow/index/${WF2}`, 8000);
     await phoneBasics('workflow of a submission in production');
 

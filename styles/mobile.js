@@ -389,7 +389,9 @@
     function ensureStageMenus() {
         document.querySelectorAll('.DialogContent .pkp-modal-scroll-container nav').forEach(function (nav) {
             var column = nav.parentElement;
-            if (!column) {
+            // Only the stage menu: page numbers of lists (e.g. Add Reviewer)
+            // stay in view, never behind a "☰ Menu" bar
+            if (!column || nav.classList.contains('pkpPagination') || nav.closest('.listPanel')) {
                 return;
             }
             var button = column.querySelector(':scope > .mdStagesToggle');
