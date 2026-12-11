@@ -530,8 +530,8 @@
         min-width: 0 !important;
     }
 
-    .DialogContent .pkp-modal-scroll-container nav,
-    .DialogContent .pkp-modal-scroll-container nav > * {
+    .DialogContent .pkp-modal-scroll-container nav:not(.pkpPagination),
+    .DialogContent .pkp-modal-scroll-container nav:not(.pkpPagination) > * {
         width: 100% !important;
     }
 
@@ -577,6 +577,120 @@
         display: none !important;
     }
 
+    /* Discussions in the workflow (Review Discussions…): the old OJS grid
+       gets the same box as Files and Reviewers next to it — border instead
+       of shadow, same header, same button, "No Items" like the other boxes */
+    .DialogContent .flex-col.bg-secondary > * > .pkp_controllers_grid {
+        border: 1px solid #bbb;
+        border-radius: 0;
+        box-shadow: none;
+        background: #fff;
+    }
+
+    .DialogContent .flex-col.bg-secondary > * > .pkp_controllers_grid > .header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+        padding: 16px;
+        border-bottom: 1px solid #bbb;
+        border-radius: 0;
+    }
+
+    /* the clearfix pseudo-elements would take a place in the flex row */
+    .DialogContent .flex-col.bg-secondary > * > .pkp_controllers_grid > .header::before,
+    .DialogContent .flex-col.bg-secondary > * > .pkp_controllers_grid > .header::after {
+        content: none;
+    }
+
+    .DialogContent .flex-col.bg-secondary > * > .pkp_controllers_grid > .header h4 {
+        margin: 0;
+        padding: 0;
+        color: #01354f;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 20px;
+    }
+
+    .DialogContent .flex-col.bg-secondary > * > .pkp_controllers_grid > .header .actions {
+        position: static;
+        float: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .DialogContent .flex-col.bg-secondary > * > .pkp_controllers_grid > .header .actions a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 7px 12px;
+        border: 1px solid #bbb;
+        border-radius: 4px;
+        box-shadow: none;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    .DialogContent .flex-col.bg-secondary > * > .pkp_controllers_grid tbody.empty td {
+        padding: 8px 16px;
+        color: rgba(0, 0, 0, .84);
+        font-size: 12px;
+        font-style: normal;
+        line-height: 16px;
+    }
+
+    /* Page numbers of lists (Add Reviewer, submissions, users…): one bar
+       across the width, Previous at the start, Next at the end, and keys
+       big enough for a finger */
+    .pkpPagination {
+        width: 100%;
+        margin-top: .5rem;
+    }
+
+    .pkpPagination > ul {
+        flex: 1 1 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: .25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pkpPagination > ul > li {
+        margin: 0;
+    }
+
+    .pkpPagination > ul > li:first-child {
+        margin-inline-end: auto;
+    }
+
+    .pkpPagination > ul > li:last-child {
+        margin-inline-start: auto;
+    }
+
+    .pkpPagination button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 .75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background: #fff;
+    }
+
+    .pkpPagination button[aria-current="true"],
+    .pkpPagination button[aria-current="page"] {
+        border-color: #006798;
+    }
+
+    .pkpPagination button:disabled {
+        border-color: transparent;
+    }
+
     /* Decisions side column below the stage content */
     .DialogContent .flex:has(> .w-96) {
         flex-direction: column;
@@ -598,6 +712,19 @@
     .DialogContent .pkp-modal-scroll-container {
         flex: none !important;
         overflow: visible !important;
+        /* Room below the last buttons (Add Reviewer, Save…): some phone
+           browsers lay their tab and address bar over the bottom of the
+           page instead of shrinking it, and the buttons ended up under it */
+        padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+    }
+
+    /* The panel takes only the height that is really visible, where the
+       browser knows it */
+    @supports (height: 100dvh) {
+        .DialogContent.fixed.inset-y-0 {
+            bottom: auto;
+            height: 100dvh;
+        }
     }
 
     /* Grid headers: the button goes below the title */
