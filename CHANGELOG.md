@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 # Changelog
 
-## Unreleased
+## 1.0.1.0 — 2026-12-11
 
 - Add Reviewer and other lists inside workflow side panels: the page numbers were hidden behind a "☰ Menu" bar meant for the stage menu, so reviewers after the first page could not be reached. They now stay in view, as one bar across the width with Previous at the start, Next at the end and keys at least 44 px.
 - Page numbers of all lists on phones use the same finger-sized bar.
